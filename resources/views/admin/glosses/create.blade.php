@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="text-xl font-semibold text-gray-800 dark:text-gray-200">{{ __('New gloss') }}</h1>
+        <h1 class="text-xl font-semibold text-ink">{{ __('New gloss') }}</h1>
     </x-slot>
 
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

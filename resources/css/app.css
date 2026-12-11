@@ -1,3 +1,26 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Ink (deal 3/3, seed browser-tool-recognising-malaysian-8652·8d3efd0d·2026-12-11·r0) · redesign: full
+ * nav: edge-aligned, wordmark left, actions right · signature: the ruled gloss list, a state pill at each row's end · states: hover, focus-visible, active, disabled, loading, error, empty · ink: paper
+ * axes: light/grotesk-sans/chromatic-teal · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, a tool page could be any admin; led with the live camera well and the ruled result ledger instead of a generic dashboard grid */
+/* Hallmark · waive 22 · ink and greys at zero chroma · the Ink theme prints this notice board in plain black ink */
+/* Hallmark · hero-review: fix · 1 finding (dark-colourway capture) · 1 resolved · finish-review: subagent · ship · 0 open findings · Floor 0 FAIL · Reflex 1 waived (22) */
+/* Hallmark · waive 22 · ink and greys at zero chroma · the Ink theme prints this notice board in plain black ink */
+@import url("./tokens.css");
+@import url("./base.css") layer(base);
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* Recognition page state hooks: written by recognition-page.js as data attributes. */
+#status[data-tone="error"] { color: var(--color-error); font-weight: 600; }
+#result[data-state="accepted"] { border-color: var(--color-accent); }
+#result[data-state="uncertain"] { border-color: var(--color-rule); border-style: dashed; }
+#result[data-state="error"] { border-color: var(--color-error); }
+#record[aria-busy="true"] { opacity: 0.55; cursor: progress; }
+#recognition-root[data-autoState="arming"] #record { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+progress { accent-color: var(--color-accent); }
+
+/* The pressed state every control shares. */
+button:active:not(:disabled), a.button:active, [role="button"]:active { filter: brightness(0.92); }
+
+

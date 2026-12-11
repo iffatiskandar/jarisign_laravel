@@ -7,8 +7,9 @@
 
         <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name', 'JariSign') }}</title>
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 
         <script>
             (function () {
@@ -21,16 +22,16 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('head')
     </head>
-    <body class="font-sans antialiased bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
-        <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:bg-white focus:text-teal-800 focus:rounded">
+    <body class="font-sans antialiased bg-paper text-ink">
+        <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-[600] focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:bg-ink focus:text-paper focus:rounded">
             {{ __('Skip to content') }}
         </a>
         <div class="min-h-screen">
             @include('layouts.navigation')
 
             @isset($header)
-                <header class="bg-white dark:bg-gray-800 shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <header class="bg-paper border-b border-rule-2">
+                    <div class="max-w-[90rem] mx-auto py-6 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>
                 </header>
@@ -38,8 +39,8 @@
 
             <main id="main">
                 @if (session('status'))
-                    <div class="max-w-7xl mx-auto mt-4 px-4 sm:px-6 lg:px-8">
-                        <div class="rounded-md border border-teal-300 bg-teal-50 dark:bg-teal-900/40 dark:border-teal-700 px-4 py-3 text-sm text-teal-900 dark:text-teal-100" role="status">
+                    <div class="max-w-[90rem] mx-auto mt-4 px-4 sm:px-6 lg:px-8">
+                        <div class="rounded-card border border-rule bg-paper-2 px-4 py-3 text-sm text-ink-2" role="status">
                             {{ session('status') }}
                         </div>
                     </div>
