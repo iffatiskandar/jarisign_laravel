@@ -7,12 +7,8 @@
          data-arch="{{ $model->arch }}">
         <header class="mb-6">
             <h1 class="text-2xl font-bold tracking-tight text-ink">{{ __('Sign to text') }}</h1>
-            <p class="mt-2 text-sm text-ink-2 max-w-[65ch]">
-                {{ __('Press Record and sign for one second. All recognition runs in your browser; no video or landmarks are sent to the server.') }}
-            </p>
             <p class="mt-2 text-sm text-muted num">
                 {{ __('Model') }}: <span class="font-semibold text-ink">{{ $model->label }}</span>
-                <span aria-hidden="true">·</span> {{ __('Input') }}: [{{ implode(', ', $model->input_shape) }}]
                 <span aria-hidden="true">·</span> {{ __('Threshold') }}: {{ number_format($model->threshold() * 100, 1) }}%
             </p>
         </header>
@@ -25,7 +21,7 @@
                     <video id="camera" autoplay playsinline muted class="absolute inset-0 h-full w-full object-cover [transform:scaleX(-1)]"></video>
                     <canvas id="camera-overlay" class="pointer-events-none absolute inset-0 h-full w-full [transform:scaleX(-1)]" aria-hidden="true"></canvas>
                     <div id="camera-placeholder" class="absolute inset-0 flex items-center justify-center p-4 text-center text-sm text-paper-2">
-                        {{ __('Start the camera to begin. Nothing leaves this device.') }}
+                        {{ __('Start the camera to begin.') }}
                     </div>
                 </div>
 
@@ -60,9 +56,6 @@
                             {{ __('Debug panel') }}
                         </label>
                     </div>
-                    <p class="text-xs text-muted max-w-[65ch]">
-                        {{ __('Auto-capture recognises one sign when movement stops. Best for clear single signs; use Record for subtle or held signs.') }}
-                    </p>
                 </div>
 
                 <p id="status" role="status" aria-live="polite" data-tone="info" class="mt-3 min-h-[1.5rem] text-sm text-ink-2"></p>
@@ -113,7 +106,6 @@
             </div>
             <div id="transcript" contenteditable="true" role="textbox" aria-multiline="true"
                  aria-label="{{ __('Editable transcript') }}" class="mt-3 min-h-[6rem] rounded-card border border-rule bg-paper p-3 text-lg leading-relaxed text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"></div>
-            <p class="mt-2 text-xs text-muted">{{ __('The transcript stays in this browser and is not saved as text.') }}</p>
         </section>
 
         <div id="toast" hidden role="status" class="fixed bottom-4 left-1/2 -translate-x-1/2 rounded-md bg-ink px-4 py-2 text-sm text-paper shadow-card z-[500]"></div>

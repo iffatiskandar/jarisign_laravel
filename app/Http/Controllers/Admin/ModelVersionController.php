@@ -35,7 +35,7 @@ class ModelVersionController extends Controller
             'label' => $data['label'],
             'arch' => $data['arch'],
             'path' => Storage::disk('public')->url('models/'.$name),
-            'input_shape' => [1, 60, 167],
+            'input_shape' => [1, 60, 287],
             'metrics_json' => $request->filled('metrics_json')
                 ? json_decode($data['metrics_json'], true, flags: JSON_THROW_ON_ERROR)
                 : null,

@@ -1,14 +1,24 @@
 /**
- * Recognition page: camera -> MediaPipe Holistic -> 167-dim vector -> ONNX Runtime Web.
+ * Recognition page: camera -> MediaPipe Holistic -> 287-dim vector -> ONNX Runtime Web.
  *
  * The vector contract matches training/01_prep.py exactly:
- *   13 pose x 3, 21 left x 3, 21 right x 3, left flag, right flag = 167
+ *   13 pose x 3, 40 face x 3, 21 left x 3, 21 right x 3, left flag, right flag = 287
  * Normalise by shoulder midpoint and width before zero-filling absent hands.
+ * A frame without a complete face set is invalid, as in training.
  */
 import { FilesetResolver, HolisticLandmarker } from '@mediapipe/tasks-vision';
 import * as ort from 'onnxruntime-web';
 
 const POSE_IDX = [0, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 23, 24];
+// Subset of the first 468 face mesh points, from config.yaml.
+const FACE_IDX = [61, 291, 0, 17, 84, 314, 91, 321,
+    13, 14, 82, 312, 78, 308,
+    70, 63, 105, 66, 107,
+    336, 296, 334, 293, 300,
+    33, 133, 159, 145,
+    362, 263, 386, 374,
+    1, 2, 98, 327,
+    172, 397, 234, 454];
 const EPS = 1e-3;
 const SEQ_LEN = 60;
 const CAPTURE_MS = 1000;
@@ -304,6 +314,7 @@ async function start(rootEl) {
     function normaliseResult(raw) {
         return {
             poseLandmarks: unwrapLandmarks(raw.poseLandmarks),
+            faceLandmarks: unwrapLandmarks(raw.faceLandmarks),
             leftHandLandmarks: unwrapLandmarks(raw.leftHandLandmarks),
             rightHandLandmarks: unwrapLandmarks(raw.rightHandLandmarks),
         };
@@ -459,7 +470,7 @@ async function start(rootEl) {
         rootEl.dataset.autoMotion = travel.toFixed(3);
 
         if (autoState === 'idle') {
-            preRoll.push({ pose: result.poseLandmarks, left: result.leftHandLandmarks, right: result.rightHandLandmarks });
+            preRoll.push({ pose: result.poseLandmarks, face: result.faceLandmarks, left: result.leftHandLandmarks, right: result.rightHandLandmarks });
             if (preRoll.length > 3) {
                 preRoll.shift();
             }
@@ -474,7 +485,7 @@ async function start(rootEl) {
             return;
         }
 
-        autoFrames.push({ pose: result.poseLandmarks, left: result.leftHandLandmarks, right: result.rightHandLandmarks });
+        autoFrames.push({ pose: result.poseLandmarks, face: result.faceLandmarks, left: result.leftHandLandmarks, right: result.rightHandLandmarks });
         stillRun = travel <= MOTION_STOP ? stillRun + 1 : 0;
 
         const elapsed = now - autoStartedAt;
@@ -529,6 +540,7 @@ async function start(rootEl) {
                             }
                             frames.push({
                                 pose: result.poseLandmarks,
+                                face: result.faceLandmarks,
                                 left: result.leftHandLandmarks,
                                 right: result.rightHandLandmarks,
                             });
@@ -582,7 +594,7 @@ async function start(rootEl) {
         }
 
         const data = resample(vectors);
-        const tensor = new ort.Tensor('float32', data, [1, SEQ_LEN, 167]);
+        const tensor = new ort.Tensor('float32', data, [1, SEQ_LEN, 287]);
         let outputs;
         const inferenceStarted = performance.now();
         try {
@@ -633,7 +645,13 @@ async function start(rootEl) {
 
     function frameToVector(frame) {
         const pose = frame.pose;
+        const face = frame.face;
         if (!pose || pose.length < 25) {
+            return null;
+        }
+        // Training rejects frames whose face points are not all finite, so a
+        // missing or partial face set makes the whole frame invalid.
+        if (!face || face.length < 468 || !FACE_IDX.every((index) => isFinitePoint(face[index]))) {
             return null;
         }
         const p11 = pose[11];
@@ -651,13 +669,20 @@ async function start(rootEl) {
             z: (p11.z + p12.z) / 2,
         };
 
-        const out = new Float32Array(167);
+        const out = new Float32Array(287);
         let offset = 0;
         for (const index of POSE_IDX) {
             const point = pose[index];
             if (!isFinitePoint(point)) {
                 return null;
             }
+            out[offset++] = (point.x - mid.x) / width;
+            out[offset++] = (point.y - mid.y) / width;
+            out[offset++] = (point.z - mid.z) / width;
+        }
+
+        for (const index of FACE_IDX) {
+            const point = face[index];
             out[offset++] = (point.x - mid.x) / width;
             out[offset++] = (point.y - mid.y) / width;
             out[offset++] = (point.z - mid.z) / width;
@@ -689,8 +714,8 @@ async function start(rootEl) {
             offset += 63;
         }
 
-        out[165] = left ? 1 : 0;
-        out[166] = right ? 1 : 0;
+        out[285] = left ? 1 : 0;
+        out[286] = right ? 1 : 0;
         return out;
     }
 
@@ -700,18 +725,18 @@ async function start(rootEl) {
 
     function resample(vectors) {
         const count = vectors.length;
-        const out = new Float32Array(SEQ_LEN * 167);
+        const out = new Float32Array(SEQ_LEN * 287);
         for (let step = 0; step < SEQ_LEN; step += 1) {
             const position = count === 1 ? 0 : (step * (count - 1)) / (SEQ_LEN - 1);
             const low = Math.floor(position);
             const high = Math.min(low + 1, count - 1);
             const weight = position - low;
-            for (let channel = 0; channel < 165; channel += 1) {
-                out[step * 167 + channel] = vectors[low][channel] * (1 - weight) + vectors[high][channel] * weight;
+            for (let channel = 0; channel < 285; channel += 1) {
+                out[step * 287 + channel] = vectors[low][channel] * (1 - weight) + vectors[high][channel] * weight;
             }
             const nearest = Math.round(position);
-            out[step * 167 + 165] = vectors[nearest][165];
-            out[step * 167 + 166] = vectors[nearest][166];
+            out[step * 287 + 285] = vectors[nearest][285];
+            out[step * 287 + 286] = vectors[nearest][286];
         }
         return out;
     }
@@ -798,9 +823,25 @@ async function start(rootEl) {
         }
     }
 
+    // Transcript state: the string is the source of truth, the element only
+    // renders it. Keeps user edits, browser-inserted <br>s, and caret loss
+    // from corrupting the text between recognitions.
+    let transcriptText = '';
+    transcript.addEventListener('input', () => {
+        transcriptText = transcript.innerText.replace(/\n{2,}/g, '\n');
+    });
+
     function appendTranscript(text) {
-        const current = transcript.innerText.trim();
-        transcript.innerText = current ? `${current} ${text}` : text;
+        if (!text) {
+            return;
+        }
+        transcriptText = transcriptText.trimEnd();
+        transcriptText = transcriptText ? `${transcriptText} ${text}` : text;
+        renderTranscript();
+    }
+
+    function renderTranscript() {
+        transcript.innerText = transcriptText;
     }
 
     // ---- Logging --------------------------------------------------------------
@@ -897,7 +938,7 @@ async function start(rootEl) {
 
     document.getElementById('copy-transcript').addEventListener('click', async () => {
         try {
-            await navigator.clipboard.writeText(transcript.innerText.trim());
+            await navigator.clipboard.writeText(transcriptText.trim());
             showToast('Transcript copied.');
         } catch (error) {
             showToast('Copy failed — select the text and copy manually.');
@@ -905,7 +946,8 @@ async function start(rootEl) {
     });
 
     document.getElementById('clear-transcript').addEventListener('click', () => {
-        transcript.innerText = '';
+        transcriptText = '';
+        renderTranscript();
         transcript.focus();
     });
 
