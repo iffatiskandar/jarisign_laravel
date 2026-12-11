@@ -577,7 +577,8 @@ async function start(rootEl) {
         const vectors = frames.map(frameToVector).filter(Boolean);
         const fps = elapsedMs > 0 ? captured / (elapsedMs / 1000) : 0;
         const handRatio = captured ? handsSeen / captured : 0;
-        const debugInfo = { fps, captured, valid: vectors.length, handRatio, detectErrors };
+        const handPose = describeHands(frames);
+        const debugInfo = { fps, captured, valid: vectors.length, handRatio, detectErrors, handPose };
 
         if (vectors.length < MIN_VALID_FRAMES) {
             lastResult = null;
@@ -721,6 +722,121 @@ async function start(rootEl) {
 
     function isFinitePoint(point) {
         return point && Number.isFinite(point.x) && Number.isFinite(point.y) && Number.isFinite(point.z);
+    }
+
+    // ---- Hand pose description (geometric, no model) ---------------------------
+    // Landmark topology: 0 wrist; thumb 1-4, index 5-8, middle 9-12,
+    // ring 13-16, pinky 17-20. Curl is judged from the angle at each
+    // interphalangeal joint, which is scale-invariant, so no normalisation
+    // beyond MediaPipe's own output is needed.
+    const FINGER_CHAINS = {
+        thumb: [1, 2, 3, 4],
+        index: [5, 6, 7, 8],
+        middle: [9, 10, 11, 12],
+        ring: [13, 14, 15, 16],
+        pinky: [17, 18, 19, 20],
+    };
+
+    function jointAngle(a, b, c) {
+        const abx = a.x - b.x, aby = a.y - b.y, abz = (a.z ?? 0) - (b.z ?? 0);
+        const bcx = c.x - b.x, bcy = c.y - b.y, bcz = (c.z ?? 0) - (b.z ?? 0);
+        const dot = abx * bcx + aby * bcy + abz * bcz;
+        const magA = Math.hypot(abx, aby, abz);
+        const magB = Math.hypot(bcx, bcy, bcz);
+        if (!(magA > 1e-6 && magB > 1e-6)) {
+            return 180;
+        }
+        return (Math.acos(Math.min(1, Math.max(-1, dot / (magA * magB)))) * 180) / Math.PI;
+    }
+
+    // A finger is extended when its interphalangeal joints stay near straight.
+    function fingerExtended(landmarks, chain) {
+        const [mcp, pip, dip, tip] = chain.map((i) => landmarks[i]);
+        return jointAngle(mcp, pip, dip) > 160 && jointAngle(pip, dip, tip) > 150;
+    }
+
+    function handShapeName(states, thumbOpposed, spread) {
+        const [thumb, index, middle, ring, pinky] = states;
+        const others = [index, middle, ring, pinky];
+        if (others.every(Boolean) && !thumb) return 'open palm';
+        if (!others.some(Boolean) && !thumb) return 'fist';
+        if (index && !middle && !ring && !pinky) return thumb ? 'L shape' : 'pointing';
+        if (index && middle && !ring && !pinky) return 'peace sign';
+        if (index && pinky && !middle && !ring) return 'rock sign';
+        if (thumb && !others.some(Boolean)) return 'thumbs up/side';
+        if (thumb && index && !middle && !ring && !pinky) return 'pinch/L';
+        if (others.every(Boolean) && thumb && spread > 0.5) return 'spread palm';
+        if (others.every(Boolean) && thumb) return 'all fingers open';
+        return states.map((s) => (s ? 'ext' : 'curl')).join('-');
+    }
+
+    // Thumb opposition: thumb tip near the index or middle MCP pad.
+    function thumbOpposed(landmarks, scale) {
+        const tip = landmarks[4];
+        const near = Math.min(
+            Math.hypot(tip.x - landmarks[5].x, tip.y - landmarks[5].y, (tip.z ?? 0) - (landmarks[5].z ?? 0)),
+            Math.hypot(tip.x - landmarks[9].x, tip.y - landmarks[9].y, (tip.z ?? 0) - (landmarks[9].z ?? 0)),
+        );
+        return scale > 1e-6 && near / scale < 0.45;
+    }
+
+    // Spread: angle between index and pinky metacarpal directions at the wrist.
+    function fingerSpread(landmarks) {
+        const wrist = landmarks[0];
+        const indexMcp = landmarks[5];
+        const pinkyMcp = landmarks[17];
+        return jointAngle(indexMcp, wrist, pinkyMcp) / 180;
+    }
+
+    // Scale reference: wrist -> middle MCP (palm length), view-independent-ish.
+    function handScale(landmarks) {
+        const wrist = landmarks[0];
+        const midMcp = landmarks[9];
+        return Math.hypot(midMcp.x - wrist.x, midMcp.y - wrist.y, (midMcp.z ?? 0) - (wrist.z ?? 0));
+    }
+
+    // Aggregate per-finger states over the clip by majority vote, then name
+    // the shape from the winning state. Returns null when hands were absent.
+    function describeHands(frames) {
+        const seen = { left: [], right: [] };
+        for (const frame of frames) {
+            for (const side of ['left', 'right']) {
+                const hand = frame[side];
+                if (hand && hand.length >= 21 && hand.every(isFinitePoint)) {
+                    const scale = handScale(hand);
+                    seen[side].push({
+                        states: Object.values(FINGER_CHAINS).map((chain) => fingerExtended(hand, chain)),
+                        opposed: thumbOpposed(hand, scale),
+                        spread: fingerSpread(hand),
+                    });
+                }
+            }
+        }
+        const describe = (side) => {
+            const samples = seen[side];
+            if (samples.length === 0) {
+                return null;
+            }
+            const states = [0, 1, 2, 3, 4].map((i) => samples.filter((s) => s.states[i]).length > samples.length / 2);
+            const opposed = samples.filter((s) => s.opposed).length > samples.length / 2;
+            const spread = samples.reduce((sum, s) => sum + s.spread, 0) / samples.length;
+            return {
+                shape: handShapeName(states, opposed, spread),
+                states,
+                opposed,
+                spread: Math.round(spread * 100) / 100,
+            };
+        };
+        return { left: describe('left'), right: describe('right') };
+    }
+
+    function formatHandDescription(name, info) {
+        const detail = info.states.map((s) => (s ? '1' : '0')).join('');
+        const extras = [
+            info.opposed ? 'thumb opposed' : null,
+            `spread ${info.spread}`,
+        ].filter(Boolean).join(', ');
+        return `${name} [${detail}] — ${info.shape}${extras ? ` (${extras})` : ''}`;
     }
 
     function resample(vectors) {
@@ -883,7 +999,7 @@ async function start(rootEl) {
         }
         const panel = document.getElementById('debug-body');
         const top = info.candidates || lastResult?.candidates || [];
-        panel.textContent = [
+        const lines = [
             `Model: ${cfg.arch} (version ${cfg.modelVersionId})`,
             `Input shape: [${cfg.inputShape.join(', ')}]`,
             `Threshold: ${(cfg.threshold * 100).toFixed(1)}%`,
@@ -894,7 +1010,16 @@ async function start(rootEl) {
             `Inference: ${info.latency != null ? info.latency.toFixed(1) + ' ms' : '—'}`,
             'Top 3:',
             ...top.slice(0, 3).map((candidate) => `  ${candidate.gloss.bm} — ${(candidate.probability * 100).toFixed(1)}%`),
-        ].join('\n');
+        ];
+        if (info.handPose) {
+            for (const side of ['left', 'right']) {
+                const pose = info.handPose[side];
+                if (pose) {
+                    lines.push(`Hand ${side}: ${formatHandDescription(side, pose)}`);
+                }
+            }
+        }
+        panel.textContent = lines.join('\n');
     }
 
     // ---- Controls -------------------------------------------------------------
