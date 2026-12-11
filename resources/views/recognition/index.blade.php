@@ -33,6 +33,17 @@
                         {{ __('Start camera') }}
                     </button>
 
+                    <div class="grid grid-cols-2 gap-3" role="radiogroup" aria-label="{{ __('Capture mode') }}">
+                        <button id="mode-record" type="button" role="radio" aria-checked="true"
+                                class="min-h-touch rounded-md border border-rule bg-paper px-4 py-2.5 text-sm font-semibold text-ink aria-checked:bg-ink aria-checked:text-paper aria-checked:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                            {{ __('Record') }}
+                        </button>
+                        <button id="mode-auto" type="button" role="radio" aria-checked="false"
+                                class="min-h-touch rounded-md border border-rule bg-paper px-4 py-2.5 text-sm font-semibold text-ink aria-checked:bg-ink aria-checked:text-paper aria-checked:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                            {{ __('Auto-capture') }}
+                        </button>
+                    </div>
+
                     <button id="record" type="button" disabled class="min-h-touch w-full rounded-md bg-ink px-4 py-2.5 text-lg font-bold text-paper hover:bg-ink-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:opacity-55 disabled:cursor-not-allowed"
                             aria-busy="false">
                         {{ __('Record 1 second') }}
@@ -42,10 +53,6 @@
                         <label class="inline-flex min-h-touch items-center gap-2">
                             <input id="overlay-toggle" type="checkbox" class="rounded border-rule text-accent focus:ring-focus" checked>
                             {{ __('Show hand skeleton') }}
-                        </label>
-                        <label class="inline-flex min-h-touch items-center gap-2">
-                            <input id="auto-toggle" type="checkbox" class="rounded border-rule text-accent focus:ring-focus">
-                            {{ __('Auto-capture') }}
                         </label>
                         <label class="inline-flex min-h-touch items-center gap-2">
                             <input id="tts-toggle" type="checkbox" class="rounded border-rule text-accent focus:ring-focus">

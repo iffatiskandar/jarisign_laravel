@@ -48,7 +48,7 @@ const root = document.getElementById('recognition-root');
 if (root) {
     start(root).catch((error) => {
         console.error(error);
-        setStatus('Could not start the recognition page: ' + error.message, 'error');
+        setStatus(window.JariSign.t('error.start') + error.message, 'error');
     });
 }
 
@@ -66,7 +66,8 @@ async function start(rootEl) {
     const resultRegion = document.getElementById('result');
     const debugToggle = document.getElementById('debug-toggle');
     const overlayToggle = document.getElementById('overlay-toggle');
-    const autoToggle = document.getElementById('auto-toggle');
+    const modeRecordButton = document.getElementById('mode-record');
+    const modeAutoButton = document.getElementById('mode-auto');
     const ttsToggle = document.getElementById('tts-toggle');
     const transcript = document.getElementById('transcript');
     const toast = document.getElementById('toast');
@@ -102,9 +103,15 @@ async function start(rootEl) {
 
     ttsToggle.checked = window.JariSign.tts;
     autoMode = localStorage.getItem('jarisign-auto') === '1';
-    autoToggle.checked = autoMode;
     const debugLabel = debugToggle.closest('label');
     debugLabel.style.display = cfg.debug ? '' : 'none';
+    renderCaptureMode();
+
+    function renderCaptureMode() {
+        modeRecordButton.setAttribute('aria-checked', autoMode ? 'false' : 'true');
+        modeAutoButton.setAttribute('aria-checked', autoMode ? 'true' : 'false');
+        recordButton.textContent = window.JariSign.t(autoMode ? 'record.stop_auto' : 'record.1s');
+    }
 
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.simd = true;
@@ -141,17 +148,17 @@ async function start(rootEl) {
 
     async function loadModels() {
         loadProgress.hidden = false;
-        setStatus('Loading landmark model…');
+        setStatus(window.JariSign.t('status.loading_landmarks'));
         taskAsset = new Uint8Array(await fetchBuffer('/mediapipe/holistic_landmarker.task', (fraction) => {
             loadProgress.value = Math.round(fraction * 65);
         }));
 
-        setStatus('Loading recognition model…');
+        setStatus(window.JariSign.t('status.loading_model'));
         const modelBuffer = await fetchBuffer(cfg.modelPath, (fraction) => {
             loadProgress.value = 65 + Math.round(fraction * 20);
         });
 
-        setStatus('Starting ONNX Runtime…');
+        setStatus(window.JariSign.t('status.starting_ort'));
         session = await ort.InferenceSession.create(modelBuffer, {
             executionProviders: ['wasm'],
             graphOptimizationLevel: 'all',
@@ -161,7 +168,7 @@ async function start(rootEl) {
         }
         loadProgress.value = 90;
 
-        setStatus('Starting landmark extractor…');
+        setStatus(window.JariSign.t('status.starting_landmarker'));
         try {
             holistic = await createLandmarker('GPU');
             delegate = 'GPU';
@@ -173,7 +180,7 @@ async function start(rootEl) {
 
         loadProgress.value = 100;
         loadProgress.hidden = true;
-        setStatus('Ready. Start the camera, then press Record.');
+        setStatus(window.JariSign.t('status.ready'));
         startCameraButton.disabled = false;
         updateDebug();
     }
@@ -192,7 +199,7 @@ async function start(rootEl) {
         try {
             holistic = await createLandmarker('CPU');
             console.warn('[JariSign] landmarker fell back to CPU.', reason);
-            setStatus('Landmark detector switched to CPU mode.');
+            setStatus(window.JariSign.t('status.cpu_fallback'));
         } catch (error) {
             console.error('[JariSign] CPU fallback failed.', error);
         } finally {
@@ -234,11 +241,11 @@ async function start(rootEl) {
             detectFailureReported = false;
             resetAutoMotion();
             liveStartedAt = performance.now();
-            setStatus('Camera ready. Press Record and sign for one second.');
+            setStatus(window.JariSign.t('status.camera_ready'));
             watchLiveOverlay();
         } catch (error) {
             startCameraButton.disabled = false;
-            setStatus('Camera unavailable: ' + error.message, 'error');
+            setStatus(window.JariSign.t('error.camera') + error.message, 'error');
         }
     }
 
@@ -282,7 +289,7 @@ async function start(rootEl) {
                         fallbackToCpu('no pose detected with the GPU delegate');
                     } else if (!noPoseHinted) {
                         noPoseHinted = true;
-                        setStatus('No body detected — step back so your head, shoulders and hands are in view.');
+                        setStatus(window.JariSign.t('status.no_body'));
                     }
                 }
                 drawLandmarks(result);
@@ -293,7 +300,7 @@ async function start(rootEl) {
                 if (!detectFailureReported) {
                     detectFailureReported = true;
                     console.error('[JariSign] landmark detection failed', error);
-                    setStatus('Landmark detection error: ' + error.message, 'error');
+                    setStatus(window.JariSign.t('error.detection_status') + error.message, 'error');
                 }
                 fallbackToCpu(error);
             }
@@ -480,7 +487,7 @@ async function start(rootEl) {
                 autoStartedAt = now;
                 autoFrames = preRoll.slice();
                 stillRun = 0;
-                setStatus('Sign detected — capturing…');
+                setStatus(window.JariSign.t('status.sign_detected'));
             }
             return;
         }
@@ -498,7 +505,7 @@ async function start(rootEl) {
             cooldownUntil = now + AUTO_COOLDOWN_MS;
             processFrames(frames, elapsed, 0).catch((error) => {
                 console.error('[JariSign] auto-capture failed', error);
-                setStatus('Auto-capture failed: ' + error.message, 'error');
+                setStatus(window.JariSign.t('error.auto_capture') + error.message, 'error');
                 autoState = 'idle';
             });
         }
@@ -518,7 +525,7 @@ async function start(rootEl) {
         progress.value = 0;
         progress.hidden = false;
         resultRegion.dataset.state = 'working';
-        setStatus('Recording… hold your sign for one second.');
+        setStatus(window.JariSign.t('status.recording'));
 
         const frames = [];
         let detectErrors = 0;
@@ -583,11 +590,11 @@ async function start(rootEl) {
         if (vectors.length < MIN_VALID_FRAMES) {
             lastResult = null;
             if (captured && detectErrors >= captured) {
-                renderError('Landmark detection is not working in this browser. Try the latest Chrome or Edge.');
-                setStatus('Landmark detection failed. Every attempt is logged.', 'error');
+                renderError(window.JariSign.t('error.detection'));
+                setStatus(window.JariSign.t('status.detection_failed'), 'error');
             } else {
-                renderError('No usable pose was detected. Face the camera with your shoulders visible, then try again.');
-                setStatus('No usable pose detected. Every attempt is logged.', 'error');
+                renderError(window.JariSign.t('error.no_usable_pose'));
+                setStatus(window.JariSign.t('status.no_usable_pose'), 'error');
             }
             await logAttempt({ glossId: null, confidence: null, latency: null });
             updateDebug(debugInfo);
@@ -602,8 +609,8 @@ async function start(rootEl) {
             outputs = await session.run({ [session.inputNames[0]]: tensor });
         } catch (error) {
             lastResult = null;
-            renderError('The recognition model could not run this clip.');
-            setStatus('Inference error: ' + error.message, 'error');
+            renderError(window.JariSign.t('error.inference'));
+            setStatus(window.JariSign.t('error.inference_status') + error.message, 'error');
             await logAttempt({ glossId: null, confidence: null, latency: null });
             updateDebug(debugInfo);
             return;
@@ -614,7 +621,7 @@ async function start(rootEl) {
 
         if (candidates.length === 0) {
             lastResult = null;
-            renderError('No active gloss matches the model output.');
+            renderError(window.JariSign.t('error.no_gloss'));
             setStatus('No active gloss available for the model output.', 'error');
             await logAttempt({ glossId: null, confidence: null, latency });
             updateDebug({ ...debugInfo, latency });
@@ -626,7 +633,7 @@ async function start(rootEl) {
         lastResult = { candidates, accepted, latency };
 
         renderResult();
-        setStatus(accepted ? 'Sign recognised.' : 'Uncertain result. Try the sign again or adjust the lighting.');
+        setStatus(window.JariSign.t(accepted ? 'status.recognised' : 'status.uncertain'));
 
         if (accepted) {
             const spoken = top.gloss[window.JariSign.lang === 'en' ? 'en' : 'bm'];
@@ -895,10 +902,10 @@ async function start(rootEl) {
         const lang = window.JariSign.lang === 'en' ? 'en' : 'bm';
 
         resultRegion.dataset.state = lastResult.accepted ? 'accepted' : 'uncertain';
-        resultState.textContent = lastResult.accepted ? 'Accepted' : 'Uncertain';
+        resultState.textContent = window.JariSign.t(lastResult.accepted ? 'result.accepted' : 'result.uncertain');
         document.getElementById('result-icon').textContent = lastResult.accepted ? '✓' : '?';
         label.textContent = top.gloss[lang];
-        confidence.textContent = `${percent}% confidence (threshold ${(cfg.threshold * 100).toFixed(1)}%)`;
+        confidence.textContent = `${window.JariSign.t('result.confidence', { pct: percent })} (${window.JariSign.t('result.threshold', { pct: (cfg.threshold * 100).toFixed(1) })})`;
 
         if (lastResult.accepted) {
             secondary.textContent = '';
@@ -908,8 +915,13 @@ async function start(rootEl) {
         } else {
             const runnerUp = lastResult.candidates[1];
             secondary.textContent = runnerUp
-                ? `Did you mean ${top.gloss[lang]} (${percent}%) or ${runnerUp.gloss[lang]} (${(runnerUp.probability * 100).toFixed(1)}%)?`
-                : `Best match ${top.gloss[lang]} is below the confidence threshold.`;
+                ? window.JariSign.t('result.did_you_mean', {
+                    first: top.gloss[lang],
+                    firstPct: percent,
+                    second: runnerUp.gloss[lang],
+                    secondPct: (runnerUp.probability * 100).toFixed(1),
+                })
+                : window.JariSign.t('result.below_threshold', { first: top.gloss[lang] });
             link.hidden = true;
         }
 
@@ -926,7 +938,7 @@ async function start(rootEl) {
     function renderError(message) {
         resultRegion.dataset.state = 'error';
         document.getElementById('result-icon').textContent = '!';
-        document.getElementById('result-state').textContent = 'Not recognised';
+        document.getElementById('result-state').textContent = window.JariSign.t('result.not_recognised');
         document.getElementById('result-label').textContent = '—';
         document.getElementById('result-confidence').textContent = '';
         document.getElementById('result-secondary').textContent = message;
@@ -1024,7 +1036,13 @@ async function start(rootEl) {
 
     // ---- Controls -------------------------------------------------------------
     startCameraButton.addEventListener('click', startCamera);
-    recordButton.addEventListener('click', capture);
+    recordButton.addEventListener('click', () => {
+        if (autoMode) {
+            setAutoMode(false);
+            return;
+        }
+        capture();
+    });
 
     overlayToggle.addEventListener('change', () => {
         if (!overlayToggle.checked) {
@@ -1034,14 +1052,16 @@ async function start(rootEl) {
         }
     });
 
-    autoToggle.addEventListener('change', () => {
-        autoMode = autoToggle.checked;
-        localStorage.setItem('jarisign-auto', autoMode ? '1' : '0');
+    function setAutoMode(on) {
+        autoMode = on;
+        localStorage.setItem('jarisign-auto', on ? '1' : '0');
+        renderCaptureMode();
         resetAutoMotion();
-        setStatus(autoMode
-            ? 'Auto-capture on. Sign, then pause to finish.'
-            : 'Auto-capture off. Press Record to capture.');
-    });
+        setStatus(window.JariSign.t(on ? 'status.auto_on' : 'status.auto_off'));
+    }
+
+    modeRecordButton.addEventListener('click', () => setAutoMode(false));
+    modeAutoButton.addEventListener('click', () => setAutoMode(true));
 
     ttsToggle.addEventListener('change', () => {
         window.JariSign.setTts(ttsToggle.checked);
@@ -1064,9 +1084,9 @@ async function start(rootEl) {
     document.getElementById('copy-transcript').addEventListener('click', async () => {
         try {
             await navigator.clipboard.writeText(transcriptText.trim());
-            showToast('Transcript copied.');
+            showToast(window.JariSign.t('toast.copied'));
         } catch (error) {
-            showToast('Copy failed — select the text and copy manually.');
+            showToast(window.JariSign.t('toast.copy_failed'));
         }
     });
 
@@ -1077,6 +1097,7 @@ async function start(rootEl) {
     });
 
     document.addEventListener('jarisign:lang', () => {
+        renderCaptureMode();
         if (lastResult) {
             renderResult();
         }

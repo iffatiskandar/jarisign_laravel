@@ -5,7 +5,6 @@
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('home') }}" class="flex items-baseline gap-2" aria-label="{{ __('JariSign home') }}">
                         <span class="font-bold text-lg tracking-tight text-ink">JariSign</span>
-                        <span class="hidden md:inline text-xs text-muted">{{ __('Bahasa Isyarat Malaysia, signed to text') }}</span>
                     </a>
                 </div>
 
