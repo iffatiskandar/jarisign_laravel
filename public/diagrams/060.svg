@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-label="Kereta diagram placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f3d3a"/>
+      <stop offset="1" stop-color="#16695f"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <circle cx="320" cy="190" r="96" fill="none" stroke="#8fd3c7" stroke-width="3" opacity="0.7"/>
+  <path d="M260 250 L320 120 L380 250" fill="none" stroke="#d8f3ee" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="320" cy="120" r="16" fill="#d8f3ee"/>
+  <text x="320" y="350" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="46" font-weight="700">Kereta</text>
+  <text x="320" y="396" text-anchor="middle" fill="#b9e7df" font-family="Segoe UI, Arial, sans-serif" font-size="26">car</text>
+  <text x="320" y="446" text-anchor="middle" fill="#8fd3c7" font-family="Segoe UI, Arial, sans-serif" font-size="18">BIM sign diagram placeholder</text>
+</svg>

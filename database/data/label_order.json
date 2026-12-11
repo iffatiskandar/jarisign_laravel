@@ -1,0 +1,940 @@
+{
+  "classes": [
+    {
+      "model_index": 0,
+      "gloss_id": 0,
+      "label": "abang",
+      "label_en": "older brother",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 1,
+      "gloss_id": 1,
+      "label": "ada",
+      "label_en": "have / there is",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 2,
+      "gloss_id": 2,
+      "label": "adik_lelaki",
+      "label_en": "younger brother",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 3,
+      "gloss_id": 3,
+      "label": "adik_perempuan",
+      "label_en": "younger sister",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 4,
+      "gloss_id": 4,
+      "label": "air",
+      "label_en": "water",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 5,
+      "gloss_id": 5,
+      "label": "ambil",
+      "label_en": "take",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 6,
+      "gloss_id": 6,
+      "label": "anak",
+      "label_en": "child",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 7,
+      "gloss_id": 7,
+      "label": "anak_lelaki",
+      "label_en": "son",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 8,
+      "gloss_id": 8,
+      "label": "anak_perempuan",
+      "label_en": "daughter",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 9,
+      "gloss_id": 9,
+      "label": "apa",
+      "label_en": "what",
+      "category": "question",
+      "variant_note": ""
+    },
+    {
+      "model_index": 10,
+      "gloss_id": 10,
+      "label": "apa_khabar",
+      "label_en": "how are you",
+      "category": "greeting",
+      "variant_note": ""
+    },
+    {
+      "model_index": 11,
+      "gloss_id": 11,
+      "label": "arah",
+      "label_en": "direction",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 12,
+      "gloss_id": 12,
+      "label": "assalamualaikum",
+      "label_en": "peace be upon you (greeting)",
+      "category": "greeting",
+      "variant_note": ""
+    },
+    {
+      "model_index": 13,
+      "gloss_id": 13,
+      "label": "awak",
+      "label_en": "you",
+      "category": "pronoun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 14,
+      "gloss_id": 14,
+      "label": "ayah",
+      "label_en": "father",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 15,
+      "gloss_id": 15,
+      "label": "baca",
+      "label_en": "read",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 16,
+      "gloss_id": 16,
+      "label": "bagaimana",
+      "label_en": "how",
+      "category": "question",
+      "variant_note": ""
+    },
+    {
+      "model_index": 17,
+      "gloss_id": 17,
+      "label": "bahasa_isyarat",
+      "label_en": "sign language",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 18,
+      "gloss_id": 18,
+      "label": "baik",
+      "label_en": "good / fine",
+      "category": "adjective",
+      "variant_note": ""
+    },
+    {
+      "model_index": 19,
+      "gloss_id": 19,
+      "label": "baik_2",
+      "label_en": "good / fine",
+      "category": "adjective",
+      "variant_note": "alternate sign form of 'baik'"
+    },
+    {
+      "model_index": 20,
+      "gloss_id": 20,
+      "label": "bapa_saudara",
+      "label_en": "uncle",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 21,
+      "gloss_id": 21,
+      "label": "bas",
+      "label_en": "bus",
+      "category": "transport",
+      "variant_note": ""
+    },
+    {
+      "model_index": 22,
+      "gloss_id": 22,
+      "label": "bawa",
+      "label_en": "bring / carry",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 23,
+      "gloss_id": 23,
+      "label": "belajar",
+      "label_en": "study / learn",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 24,
+      "gloss_id": 24,
+      "label": "beli",
+      "label_en": "buy",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 25,
+      "gloss_id": 25,
+      "label": "beli_2",
+      "label_en": "buy",
+      "category": "verb",
+      "variant_note": "alternate sign form of 'beli'"
+    },
+    {
+      "model_index": 26,
+      "gloss_id": 26,
+      "label": "berapa",
+      "label_en": "how much / how many",
+      "category": "question",
+      "variant_note": ""
+    },
+    {
+      "model_index": 27,
+      "gloss_id": 27,
+      "label": "berjalan",
+      "label_en": "walk",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 28,
+      "gloss_id": 28,
+      "label": "berlari",
+      "label_en": "run",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 29,
+      "gloss_id": 29,
+      "label": "bila",
+      "label_en": "when",
+      "category": "question",
+      "variant_note": ""
+    },
+    {
+      "model_index": 30,
+      "gloss_id": 30,
+      "label": "bola",
+      "label_en": "ball",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 31,
+      "gloss_id": 31,
+      "label": "boleh",
+      "label_en": "can / may",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 32,
+      "gloss_id": 32,
+      "label": "bomba",
+      "label_en": "firefighter / fire brigade",
+      "category": "occupation",
+      "variant_note": ""
+    },
+    {
+      "model_index": 33,
+      "gloss_id": 33,
+      "label": "buang",
+      "label_en": "throw away / dispose",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 34,
+      "gloss_id": 34,
+      "label": "buat",
+      "label_en": "do / make",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 35,
+      "gloss_id": 35,
+      "label": "cuaca",
+      "label_en": "weather",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 36,
+      "gloss_id": 36,
+      "label": "curi",
+      "label_en": "steal",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 37,
+      "gloss_id": 37,
+      "label": "dapat",
+      "label_en": "get / obtain",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 38,
+      "gloss_id": 38,
+      "label": "dari",
+      "label_en": "from",
+      "category": "preposition",
+      "variant_note": ""
+    },
+    {
+      "model_index": 39,
+      "gloss_id": 39,
+      "label": "datuk",
+      "label_en": "grandfather",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 40,
+      "gloss_id": 40,
+      "label": "duit",
+      "label_en": "money",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 41,
+      "gloss_id": 41,
+      "label": "emak",
+      "label_en": "mother",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 42,
+      "gloss_id": 42,
+      "label": "emak_saudara",
+      "label_en": "aunt",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 43,
+      "gloss_id": 43,
+      "label": "esok",
+      "label_en": "tomorrow",
+      "category": "time",
+      "variant_note": ""
+    },
+    {
+      "model_index": 44,
+      "gloss_id": 44,
+      "label": "gambar",
+      "label_en": "picture / photo",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 45,
+      "gloss_id": 45,
+      "label": "hari",
+      "label_en": "day",
+      "category": "time",
+      "variant_note": ""
+    },
+    {
+      "model_index": 46,
+      "gloss_id": 46,
+      "label": "hi",
+      "label_en": "hi",
+      "category": "greeting",
+      "variant_note": ""
+    },
+    {
+      "model_index": 47,
+      "gloss_id": 47,
+      "label": "hilang_habis",
+      "label_en": "lost / finished",
+      "category": "verb",
+      "variant_note": "compound sign (hilang=lost + habis=finished); confirm intended meaning"
+    },
+    {
+      "model_index": 48,
+      "gloss_id": 48,
+      "label": "hospital",
+      "label_en": "hospital",
+      "category": "place",
+      "variant_note": ""
+    },
+    {
+      "model_index": 49,
+      "gloss_id": 49,
+      "label": "hujan",
+      "label_en": "rain",
+      "category": "weather",
+      "variant_note": ""
+    },
+    {
+      "model_index": 50,
+      "gloss_id": 50,
+      "label": "jahat",
+      "label_en": "evil / bad (person)",
+      "category": "adjective",
+      "variant_note": ""
+    },
+    {
+      "model_index": 51,
+      "gloss_id": 51,
+      "label": "jalan",
+      "label_en": "road / walk",
+      "category": "noun/verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 52,
+      "gloss_id": 52,
+      "label": "jam",
+      "label_en": "clock / hour",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 53,
+      "gloss_id": 53,
+      "label": "jangan",
+      "label_en": "do not",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 54,
+      "gloss_id": 54,
+      "label": "jumpa",
+      "label_en": "meet",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 55,
+      "gloss_id": 55,
+      "label": "kacau",
+      "label_en": "disturb / bother",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 56,
+      "gloss_id": 56,
+      "label": "kafetaria",
+      "label_en": "cafeteria",
+      "category": "place",
+      "variant_note": ""
+    },
+    {
+      "model_index": 57,
+      "gloss_id": 57,
+      "label": "kakak",
+      "label_en": "older sister",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 58,
+      "gloss_id": 58,
+      "label": "kedai",
+      "label_en": "shop / store",
+      "category": "place",
+      "variant_note": ""
+    },
+    {
+      "model_index": 59,
+      "gloss_id": 59,
+      "label": "keluarga",
+      "label_en": "family",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 60,
+      "gloss_id": 60,
+      "label": "kereta",
+      "label_en": "car",
+      "category": "transport",
+      "variant_note": ""
+    },
+    {
+      "model_index": 61,
+      "gloss_id": 61,
+      "label": "keretapi",
+      "label_en": "train",
+      "category": "transport",
+      "variant_note": ""
+    },
+    {
+      "model_index": 62,
+      "gloss_id": 62,
+      "label": "kesakitan",
+      "label_en": "pain / suffering",
+      "category": "noun",
+      "variant_note": "confirm intended sense"
+    },
+    {
+      "model_index": 63,
+      "gloss_id": 63,
+      "label": "khabar_baik",
+      "label_en": "good news / I am fine",
+      "category": "greeting",
+      "variant_note": ""
+    },
+    {
+      "model_index": 64,
+      "gloss_id": 64,
+      "label": "lelaki",
+      "label_en": "man / male",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 65,
+      "gloss_id": 65,
+      "label": "lemak",
+      "label_en": "fat / grease",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 66,
+      "gloss_id": 66,
+      "label": "lupa",
+      "label_en": "forget",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 67,
+      "gloss_id": 67,
+      "label": "main",
+      "label_en": "play",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 68,
+      "gloss_id": 68,
+      "label": "makan",
+      "label_en": "eat",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 69,
+      "gloss_id": 69,
+      "label": "mana",
+      "label_en": "where / which",
+      "category": "question",
+      "variant_note": ""
+    },
+    {
+      "model_index": 70,
+      "gloss_id": 70,
+      "label": "marah",
+      "label_en": "angry",
+      "category": "adjective",
+      "variant_note": ""
+    },
+    {
+      "model_index": 71,
+      "gloss_id": 71,
+      "label": "marah_2",
+      "label_en": "angry",
+      "category": "adjective",
+      "variant_note": "alternate sign form of 'marah'"
+    },
+    {
+      "model_index": 72,
+      "gloss_id": 72,
+      "label": "mari",
+      "label_en": "come",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 73,
+      "gloss_id": 73,
+      "label": "mari_2",
+      "label_en": "come",
+      "category": "verb",
+      "variant_note": "alternate sign form of 'mari'"
+    },
+    {
+      "model_index": 74,
+      "gloss_id": 74,
+      "label": "masa",
+      "label_en": "time",
+      "category": "time",
+      "variant_note": ""
+    },
+    {
+      "model_index": 75,
+      "gloss_id": 75,
+      "label": "masalah",
+      "label_en": "problem",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 76,
+      "gloss_id": 76,
+      "label": "minum",
+      "label_en": "drink",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 77,
+      "gloss_id": 77,
+      "label": "mohon",
+      "label_en": "request / plead / apply",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 78,
+      "gloss_id": 78,
+      "label": "mohon_2",
+      "label_en": "request / apply",
+      "category": "verb",
+      "variant_note": "alternate sign form of 'mohon'"
+    },
+    {
+      "model_index": 79,
+      "gloss_id": 79,
+      "label": "nama",
+      "label_en": "name",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 80,
+      "gloss_id": 80,
+      "label": "nasi",
+      "label_en": "rice (cooked)",
+      "category": "food",
+      "variant_note": ""
+    },
+    {
+      "model_index": 81,
+      "gloss_id": 81,
+      "label": "nasi_lemak",
+      "label_en": "nasi lemak (coconut rice dish)",
+      "category": "food",
+      "variant_note": ""
+    },
+    {
+      "model_index": 82,
+      "gloss_id": 82,
+      "label": "nenek",
+      "label_en": "grandmother",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 83,
+      "gloss_id": 83,
+      "label": "panas",
+      "label_en": "hot",
+      "category": "adjective",
+      "variant_note": ""
+    },
+    {
+      "model_index": 84,
+      "gloss_id": 84,
+      "label": "panas_2",
+      "label_en": "hot",
+      "category": "adjective",
+      "variant_note": "alternate sign form of 'panas'"
+    },
+    {
+      "model_index": 85,
+      "gloss_id": 85,
+      "label": "pandai",
+      "label_en": "clever / smart",
+      "category": "adjective",
+      "variant_note": ""
+    },
+    {
+      "model_index": 86,
+      "gloss_id": 86,
+      "label": "pandai_2",
+      "label_en": "clever / smart",
+      "category": "adjective",
+      "variant_note": "alternate sign form of 'pandai'"
+    },
+    {
+      "model_index": 87,
+      "gloss_id": 87,
+      "label": "payung",
+      "label_en": "umbrella",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 88,
+      "gloss_id": 88,
+      "label": "pen",
+      "label_en": "pen",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 89,
+      "gloss_id": 89,
+      "label": "pensil",
+      "label_en": "pencil",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 90,
+      "gloss_id": 90,
+      "label": "perempuan",
+      "label_en": "woman / female",
+      "category": "noun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 91,
+      "gloss_id": 91,
+      "label": "pergi",
+      "label_en": "go",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 92,
+      "gloss_id": 92,
+      "label": "pergi_2",
+      "label_en": "go",
+      "category": "verb",
+      "variant_note": "alternate sign form of 'pergi'"
+    },
+    {
+      "model_index": 93,
+      "gloss_id": 93,
+      "label": "perlahan",
+      "label_en": "slow",
+      "category": "adjective",
+      "variant_note": ""
+    },
+    {
+      "model_index": 94,
+      "gloss_id": 94,
+      "label": "perlahan_2",
+      "label_en": "slow",
+      "category": "adjective",
+      "variant_note": "alternate sign form of 'perlahan'"
+    },
+    {
+      "model_index": 95,
+      "gloss_id": 95,
+      "label": "pinjam",
+      "label_en": "borrow / lend",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 96,
+      "gloss_id": 96,
+      "label": "polis",
+      "label_en": "police",
+      "category": "occupation",
+      "variant_note": ""
+    },
+    {
+      "model_index": 97,
+      "gloss_id": 97,
+      "label": "pukul",
+      "label_en": "hit / strike (also: o'clock)",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 98,
+      "gloss_id": 98,
+      "label": "ribut",
+      "label_en": "storm",
+      "category": "weather",
+      "variant_note": ""
+    },
+    {
+      "model_index": 99,
+      "gloss_id": 99,
+      "label": "sampai",
+      "label_en": "arrive / reach",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 100,
+      "gloss_id": 100,
+      "label": "saudara",
+      "label_en": "relative / sibling",
+      "category": "family",
+      "variant_note": ""
+    },
+    {
+      "model_index": 101,
+      "gloss_id": 101,
+      "label": "saya",
+      "label_en": "I / me",
+      "category": "pronoun",
+      "variant_note": ""
+    },
+    {
+      "model_index": 102,
+      "gloss_id": 102,
+      "label": "sejuk",
+      "label_en": "cold",
+      "category": "adjective",
+      "variant_note": ""
+    },
+    {
+      "model_index": 103,
+      "gloss_id": 103,
+      "label": "sekolah",
+      "label_en": "school",
+      "category": "place",
+      "variant_note": ""
+    },
+    {
+      "model_index": 104,
+      "gloss_id": 104,
+      "label": "selamat_pagi",
+      "label_en": "good morning",
+      "category": "greeting",
+      "variant_note": ""
+    },
+    {
+      "model_index": 105,
+      "gloss_id": 105,
+      "label": "siapa",
+      "label_en": "who",
+      "category": "question",
+      "variant_note": ""
+    },
+    {
+      "model_index": 106,
+      "gloss_id": 106,
+      "label": "sudah",
+      "label_en": "already / done",
+      "category": "adverb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 107,
+      "gloss_id": 107,
+      "label": "suka",
+      "label_en": "like",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 108,
+      "gloss_id": 108,
+      "label": "tandas",
+      "label_en": "toilet",
+      "category": "place",
+      "variant_note": ""
+    },
+    {
+      "model_index": 109,
+      "gloss_id": 109,
+      "label": "tanya",
+      "label_en": "ask",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 110,
+      "gloss_id": 110,
+      "label": "teh_tarik",
+      "label_en": "teh tarik (pulled milk tea)",
+      "category": "food",
+      "variant_note": ""
+    },
+    {
+      "model_index": 111,
+      "gloss_id": 111,
+      "label": "teksi",
+      "label_en": "taxi",
+      "category": "transport",
+      "variant_note": ""
+    },
+    {
+      "model_index": 112,
+      "gloss_id": 112,
+      "label": "terima_kasih",
+      "label_en": "thank you",
+      "category": "greeting",
+      "variant_note": ""
+    },
+    {
+      "model_index": 113,
+      "gloss_id": 113,
+      "label": "tidur",
+      "label_en": "sleep",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 114,
+      "gloss_id": 114,
+      "label": "tolong",
+      "label_en": "help",
+      "category": "verb",
+      "variant_note": ""
+    },
+    {
+      "model_index": 115,
+      "gloss_id": 115,
+      "label": "tolong_2",
+      "label_en": "help",
+      "category": "verb",
+      "variant_note": "alternate sign form of 'tolong'"
+    },
+    {
+      "model_index": 116,
+      "gloss_id": 116,
+      "label": "waalaikumussalam",
+      "label_en": "and peace be upon you too (greeting reply)",
+      "category": "greeting",
+      "variant_note": ""
+    }
+  ]
+}
