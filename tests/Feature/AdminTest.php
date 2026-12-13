@@ -54,6 +54,18 @@ it('searches glosses case-insensitively', function () {
         ->assertDontSee('Kucing');
 });
 
+it('renders pagination controls without literal blade text', function () {
+    foreach (range(1, 30) as $i) {
+        makeGloss();
+    }
+
+    $this->actingAs(admin())->get('/admin/glosses')
+        ->assertOk()
+        ->assertSee('aria-label="Go to page 2"', false)
+        ->assertDontSee('$element }}')
+        ->assertDontSee('$page }}');
+});
+
 it('registers a model file and swaps production in a transaction', function () {
     Storage::fake('public');
     $admin = admin();
@@ -75,6 +87,14 @@ it('registers a model file and swaps production in a transaction', function () {
     expect($uploaded->fresh()->is_production)->toBeTrue();
     expect($first->fresh()->is_production)->toBeFalse();
     expect(ModelVersion::where('is_production', true)->count())->toBe(1);
+});
+
+it('shows the int8 size from either metrics key shape', function () {
+    makeModel(['metrics_json' => ['onnx' => ['int8' => ['mb' => 1.075438]]]]);
+
+    $this->actingAs(admin())->get('/admin/models')
+        ->assertOk()
+        ->assertSee('1.08 MB');
 });
 
 it('guards model deletion', function () {

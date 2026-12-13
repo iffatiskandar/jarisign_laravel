@@ -27,26 +27,9 @@
 
                 <div class="mt-4 space-y-3">
                     <progress id="model-progress" max="100" value="0" class="h-2 w-full" aria-label="{{ __('Model loading progress') }}"></progress>
-                    <progress id="capture-progress" max="100" value="0" class="h-2 w-full" hidden aria-label="{{ __('Capture progress') }}"></progress>
 
                     <button id="start-camera" type="button" class="min-h-touch w-full rounded-md bg-ink px-4 py-3 font-semibold text-paper hover:bg-ink-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:opacity-55 disabled:cursor-not-allowed">
                         {{ __('Start camera') }}
-                    </button>
-
-                    <div class="grid grid-cols-2 gap-3" role="radiogroup" aria-label="{{ __('Capture mode') }}">
-                        <button id="mode-record" type="button" role="radio" aria-checked="true"
-                                class="min-h-touch rounded-md border border-rule bg-paper px-4 py-2.5 text-sm font-semibold text-ink aria-checked:bg-ink aria-checked:text-paper aria-checked:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
-                            {{ __('Record') }}
-                        </button>
-                        <button id="mode-auto" type="button" role="radio" aria-checked="false"
-                                class="min-h-touch rounded-md border border-rule bg-paper px-4 py-2.5 text-sm font-semibold text-ink aria-checked:bg-ink aria-checked:text-paper aria-checked:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
-                            {{ __('Auto-capture') }}
-                        </button>
-                    </div>
-
-                    <button id="record" type="button" disabled class="min-h-touch w-full rounded-md bg-ink px-4 py-2.5 text-lg font-bold text-paper hover:bg-ink-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:opacity-55 disabled:cursor-not-allowed"
-                            aria-busy="false">
-                        {{ __('Record 1 second') }}
                     </button>
 
                     <div class="flex flex-wrap gap-4 text-sm text-ink-2">

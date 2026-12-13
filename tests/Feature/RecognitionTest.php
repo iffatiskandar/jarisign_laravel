@@ -9,7 +9,23 @@ it('shows the recognition page to guests', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('Sign to text')
-        ->assertSee('Record 1 second');
+        ->assertSee('Start camera');
+});
+
+it('switches the interface language for the session', function () {
+    makeGloss();
+    makeModel(['is_production' => true]);
+
+    $this->post('/locale', ['locale' => 'ms'])->assertRedirect();
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('Isyarat ke teks')
+        ->assertSee('Mulakan kamera');
+});
+
+it('rejects an unsupported locale', function () {
+    $this->post('/locale', ['locale' => 'fr'])->assertSessionHasErrors('locale');
 });
 
 it('returns 503 when no production model is registered', function () {

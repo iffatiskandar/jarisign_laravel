@@ -6,16 +6,15 @@ Alpine.start();
 const root = document.documentElement;
 
 window.JariSign = window.JariSign || {};
-window.JariSign.lang = localStorage.getItem('jarisign-lang') === 'en' ? 'en' : 'bm';
+window.JariSign.lang = (document.documentElement.lang || '').toLowerCase().startsWith('en') ? 'en' : 'bm';
 window.JariSign.tts = localStorage.getItem('jarisign-tts') === 'on';
 
 // Client-side UI strings. Laravel Blade still handles server-rendered copy;
 // this dictionary covers dynamic text and JS-generated messages.
 const I18N = {
     en: {
-        'status.ready': 'Ready. Start the camera, then press Record.',
-        'status.camera_ready': 'Camera ready. Press Record and sign for one second.',
-        'status.recording': 'Recording… hold your sign for one second.',
+        'status.ready': 'Ready. Start the camera, then sign.',
+        'status.camera_ready': 'Camera ready. Sign when ready — capture is automatic.',
         'status.sign_detected': 'Sign detected — capturing…',
         'status.recognised': 'Sign recognised.',
         'status.uncertain': 'Uncertain result. Try the sign again or adjust the lighting.',
@@ -25,8 +24,6 @@ const I18N = {
         'status.starting_landmarker': 'Starting landmark extractor…',
         'status.cpu_fallback': 'Landmark detector switched to CPU mode.',
         'status.no_body': 'No body detected — step back so your head, shoulders and hands are in view.',
-        'status.auto_on': 'Auto-capture on. Sign, then pause to finish.',
-        'status.auto_off': 'Auto-capture off. Press Record to capture.',
         'status.no_usable_pose': 'No usable pose detected. Every attempt is logged.',
         'status.detection_failed': 'Landmark detection failed. Every attempt is logged.',
         'error.no_usable_pose': 'No usable pose was detected. Face the camera with your shoulders visible, then try again.',
@@ -45,15 +42,12 @@ const I18N = {
         'result.below_threshold': 'Best match :first is below the confidence threshold.',
         'result.confidence': ':pct% confidence',
         'result.threshold': 'threshold :pct%',
-        'record.1s': 'Record 1 second',
-        'record.stop_auto': 'Stop auto-capture',
         'toast.copied': 'Transcript copied.',
         'toast.copy_failed': 'Copy failed — select the text and copy manually.',
     },
     bm: {
-        'status.ready': 'Sedia. Mulakan kamera, kemudian tekan Rakam.',
-        'status.camera_ready': 'Kamera sedia. Tekan Rakam dan isyarat selama satu saat.',
-        'status.recording': 'Merakam… kekalkan isyarat selama satu saat.',
+        'status.ready': 'Sedia. Mulakan kamera, kemudian buat isyarat.',
+        'status.camera_ready': 'Kamera sedia. Buat isyarat apabila bersedia — rakaman adalah automatik.',
         'status.sign_detected': 'Isyarat dikesan — merakam…',
         'status.recognised': 'Isyarat dikenali.',
         'status.uncertain': 'Keputusan tidak pasti. Cuba isyarat itu lagi atau laraskan pencahayaan.',
@@ -63,8 +57,6 @@ const I18N = {
         'status.starting_landmarker': 'Memulakan pengekstrak mercu tanda…',
         'status.cpu_fallback': 'Pengesan mercu tanda bertukar ke mod CPU.',
         'status.no_body': 'Tiada badan dikesan — kebelakang supaya kepala, bahu dan tangan kelihatan.',
-        'status.auto_on': 'Auto-rakam dihidupkan. Isyarat, kemudian berhenti sekejap.',
-        'status.auto_off': 'Auto-rakam dimatikan. Tekan Rakam untuk merakam.',
         'status.no_usable_pose': 'Tiada poses boleh digunakan. Setiap percubaan direkodkan.',
         'status.detection_failed': 'Pengesanan mercu tanda gagal. Setiap percubaan direkodkan.',
         'error.no_usable_pose': 'Tiada poses boleh digunakan. Hadapkan kamera dengan bahu kelihatan, kemudian cuba lagi.',
@@ -83,8 +75,6 @@ const I18N = {
         'result.below_threshold': 'Padanan terbaik :first di bawah ambang keyakinan.',
         'result.confidence': ':pct% keyakinan',
         'result.threshold': 'ambang :pct%',
-        'record.1s': 'Rakam 1 saat',
-        'record.stop_auto': 'Henti auto-rakam',
         'toast.copied': 'Transkrip disalin.',
         'toast.copy_failed': 'Salin gagal — pilih teks dan salin secara manual.',
     },
@@ -125,20 +115,11 @@ function applyTheme() {
 }
 
 window.JariSign.applyLanguage = applyLanguage;
-window.JariSign.setLanguage = (lang) => {
-    window.JariSign.lang = lang === 'en' ? 'en' : 'bm';
-    localStorage.setItem('jarisign-lang', window.JariSign.lang);
-    applyLanguage();
-};
 
 document.addEventListener('click', (event) => {
     if (event.target.closest('[data-theme-toggle]')) {
         const light = root.classList.toggle('dark') === false;
         localStorage.setItem('jarisign-theme', light ? 'light' : 'dark');
-    }
-
-    if (event.target.closest('[data-lang-toggle]')) {
-        window.JariSign.setLanguage(window.JariSign.lang === 'en' ? 'bm' : 'en');
     }
 });
 

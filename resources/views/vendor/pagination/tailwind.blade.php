@@ -1,1 +1,65 @@
-@if ($paginator->hasPages()) <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}"> <div class="flex gap-2 items-center justify-between sm:hidden"> @if ($paginator->onFirstPage()) <span class="inline-flex items-center px-4 py-2 text-sm font-medium text-ink-2 bg-paper border border-rule cursor-not-allowed leading-5 rounded-md bg-paper-2 border-rule"> {!! __('pagination.previous') !!} </span> @else <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-800 bg-paper border border-rule leading-5 rounded-md hover:text-gray-700 focus:outline-none focus:ring ring-gray-300 focus:border-blue-300 active:bg-paper-2 active:text-gray-800 transition ease-in-out duration-150 bg-paper-2 border-rule text-ink focus:border-blue-700 active:bg-paper-2 active:text-gray-300 hover:bg-paper-2 hover:bg-ink hover:text-ink"> {!! __('pagination.previous') !!} </a> @endif @if ($paginator->hasMorePages()) <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-800 bg-paper border border-rule leading-5 rounded-md hover:text-gray-700 focus:outline-none focus:ring ring-gray-300 focus:border-blue-300 active:bg-paper-2 active:text-gray-800 transition ease-in-out duration-150 bg-paper-2 border-rule text-ink focus:border-blue-700 active:bg-paper-2 active:text-gray-300 hover:bg-paper-2 hover:bg-ink hover:text-ink"> {!! __('pagination.next') !!} </a> @else <span class="inline-flex items-center px-4 py-2 text-sm font-medium text-ink-2 bg-paper border border-rule cursor-not-allowed leading-5 rounded-md bg-paper-2 border-rule"> {!! __('pagination.next') !!} </span> @endif </div> <div class="hidden sm:flex-1 sm:flex sm:gap-2 sm:items-center sm:justify-between"> <div> <p class="text-sm text-gray-700 leading-5 text-muted"> {!! __('Showing') !!} @if ($paginator->firstItem()) <span class="font-medium">{{ $paginator->firstItem() }}</span> {!! __('to') !!} <span class="font-medium">{{ $paginator->lastItem() }}</span> @else {{ $paginator->count() }} @endif {!! __('of') !!} <span class="font-medium">{{ $paginator->total() }}</span> {!! __('results') !!} </p> </div> <div> <span class="inline-flex rtl:flex-row-reverse rounded-md"> {{-- Previous Page Link --}} @if ($paginator->onFirstPage()) <span aria-disabled="true"> <span class="inline-flex items-center px-2 py-2 text-sm font-medium text-muted bg-paper border border-rule cursor-not-allowed rounded-l-md leading-5 bg-paper-2 border-rule text-muted" aria-hidden="true"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"> <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /> </svg> </span> </span> @else <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('pagination.previous') }}" class="inline-flex items-center px-2 py-2 text-sm font-medium text-muted bg-paper border border-rule rounded-l-md leading-5 hover:text-muted focus:outline-none focus:ring ring-gray-300 focus:border-blue-300 active:bg-paper-2 active:text-muted transition ease-in-out duration-150 bg-paper-2 border-rule active:bg-paper-2 focus:border-blue-800 hover:bg-ink hover:text-gray-300"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"> <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /> </svg> </a> @endif {{-- Pagination Elements --}} @foreach ($elements as $element) {{-- "Three Dots" Separator --}} @if (is_string($element)) <span aria-disabled="true"> <span class="inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-700 bg-paper border border-rule cursor-default leading-5 bg-paper-2 border-rule $element }}</span> </span> @endif {{-- Array Of Links --}} @if (is_array($element)) @foreach ($element as $page => $url) @if ($page == $paginator->currentPage()) <span aria-current="page"> <span class="inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-700 bg-paper-2 border border-rule cursor-default leading-5 bg-paper-2 border-rule $page }}</span> </span> @else <a href="{{ $url }}" class="inline-flex items-center px-4 py-2 -ml-px text-sm font-medium text-gray-700 bg-paper border border-rule leading-5 hover:text-gray-700 focus:outline-none focus:ring ring-gray-300 focus:border-blue-300 active:bg-paper-2 active:text-gray-700 transition ease-in-out duration-150 bg-paper-2 border-rule hover:text-gray-300 active:bg-paper-2 focus:border-blue-800 hover:bg-paper-2 hover:bg-ink" aria-label="{{ __('Go to page :page', ['page' => $page]) }}"> {{ $page }} </a> @endif @endforeach @endif @endforeach {{-- Next Page Link --}} @if ($paginator->hasMorePages()) <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('pagination.next') }}" class="inline-flex items-center px-2 py-2 -ml-px text-sm font-medium text-muted bg-paper border border-rule rounded-r-md leading-5 hover:text-muted focus:outline-none focus:ring ring-gray-300 focus:border-blue-300 active:bg-paper-2 active:text-muted transition ease-in-out duration-150 bg-paper-2 border-rule active:bg-paper-2 focus:border-blue-800 hover:bg-ink hover:text-gray-300"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"> <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /> </svg> </a> @else <span aria-disabled="true"> <span class="inline-flex items-center px-2 py-2 -ml-px text-sm font-medium text-muted bg-paper border border-rule cursor-not-allowed rounded-r-md leading-5 bg-paper-2 border-rule text-muted" aria-hidden="true"> <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"> <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /> </svg> </span> </span> @endif </span> </div> </div> </nav> @endif 
+@if ($paginator->hasPages())
+    <nav role="navigation" aria-label="{{ __('Pagination Navigation') }}" class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-muted num">
+            @if ($paginator->firstItem())
+                {{ __('Showing') }} {{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} {{ __('of') }} {{ $paginator->total() }} {{ __('results') }}
+            @else
+                {{ $paginator->count() }} {{ __('results') }}
+            @endif
+        </p>
+
+        <div class="flex items-center gap-1">
+            {{-- Previous --}}
+            @if ($paginator->onFirstPage())
+                <span aria-disabled="true" aria-label="{{ __('pagination.previous') }}"
+                      class="inline-flex min-h-touch min-w-touch cursor-not-allowed items-center justify-center rounded-md border border-rule px-2 text-muted">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                </span>
+            @else
+                <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('pagination.previous') }}"
+                   class="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-rule px-2 text-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+            @endif
+
+            {{-- Page numbers and ellipsis --}}
+            @foreach ($elements as $element)
+                @if (is_string($element))
+                    <span aria-disabled="true" class="inline-flex min-h-touch min-w-touch items-center justify-center px-2 text-sm text-muted">{{ $element }}</span>
+                @endif
+
+                @if (is_array($element))
+                    @foreach ($element as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <span aria-current="page" class="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-ink bg-ink px-2 text-sm font-semibold text-paper">{{ $page }}</span>
+                        @else
+                            <a href="{{ $url }}" aria-label="{{ __('Go to page :page', ['page' => $page]) }}"
+                               class="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-rule px-2 text-sm font-medium text-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">{{ $page }}</a>
+                        @endif
+                    @endforeach
+                @endif
+            @endforeach
+
+            {{-- Next --}}
+            @if ($paginator->hasMorePages())
+                <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('pagination.next') }}"
+                   class="inline-flex min-h-touch min-w-touch items-center justify-center rounded-md border border-rule px-2 text-ink hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+            @else
+                <span aria-disabled="true" aria-label="{{ __('pagination.next') }}"
+                      class="inline-flex min-h-touch min-w-touch cursor-not-allowed items-center justify-center rounded-md border border-rule px-2 text-muted">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                    </svg>
+                </span>
+            @endif
+        </div>
+    </nav>
+@endif

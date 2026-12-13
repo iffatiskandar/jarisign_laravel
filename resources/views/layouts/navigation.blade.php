@@ -29,10 +29,14 @@
             </div>
 
             <div class="hidden sm:flex sm:items-center sm:ms-6 gap-1">
-                <button type="button" data-lang-toggle class="min-h-touch px-3 py-2 text-sm font-medium rounded-md text-ink-2 hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                        aria-label="{{ __('Toggle language between Malay and English') }}">
-                    <span data-lang-label>BM</span>
-                </button>
+                <form method="POST" action="{{ route('locale.update') }}">
+                    @csrf
+                    <input type="hidden" name="locale" value="{{ app()->getLocale() === 'en' ? 'ms' : 'en' }}">
+                    <button type="submit" class="min-h-touch px-3 py-2 text-sm font-medium rounded-md text-ink-2 hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                            aria-label="{{ __('Toggle language between Malay and English') }}">
+                        <span data-lang-label>{{ app()->getLocale() === 'en' ? 'EN' : 'BM' }}</span>
+                    </button>
+                </form>
                 <button type="button" data-theme-toggle class="min-h-touch px-3 py-2 text-sm font-medium rounded-md text-ink-2 hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         aria-label="{{ __('Toggle dark mode') }}">
                     <span aria-hidden="true">◐</span>
@@ -87,6 +91,20 @@
     </div>
 
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+        <div class="flex items-center gap-1 border-t border-rule px-2 py-3">
+            <form method="POST" action="{{ route('locale.update') }}">
+                @csrf
+                <input type="hidden" name="locale" value="{{ app()->getLocale() === 'en' ? 'ms' : 'en' }}">
+                <button type="submit" class="min-h-touch rounded-md px-3 py-2 text-sm font-medium text-ink-2 hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                        aria-label="{{ __('Toggle language between Malay and English') }}">
+                    <span data-lang-label>{{ app()->getLocale() === 'en' ? 'EN' : 'BM' }}</span>
+                </button>
+            </form>
+            <button type="button" data-theme-toggle class="min-h-touch rounded-md px-3 py-2 text-sm font-medium text-ink-2 hover:bg-paper-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                    aria-label="{{ __('Toggle dark mode') }}">
+                <span aria-hidden="true">◐</span>
+            </button>
+        </div>
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')">{{ __('Recognise') }}</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('library.index')" :active="request()->routeIs('library.*')">{{ __('Library') }}</x-responsive-nav-link>

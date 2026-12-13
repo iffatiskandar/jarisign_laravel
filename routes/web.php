@@ -10,9 +10,16 @@ use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecognitionController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [RecognitionController::class, 'index'])->name('home');
+Route::post('/locale', function (Request $request) {
+    $data = $request->validate(['locale' => ['required', 'in:en,ms']]);
+    $request->session()->put('locale', $data['locale']);
+
+    return back();
+})->name('locale.update');
 Route::redirect('/dashboard', '/')->middleware(['auth'])->name('dashboard');
 Route::post('/recognitions', [RecognitionController::class, 'store'])
     ->middleware('throttle:60,1')

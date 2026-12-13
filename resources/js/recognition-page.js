@@ -21,10 +21,9 @@ const FACE_IDX = [61, 291, 0, 17, 84, 314, 91, 321,
     172, 397, 234, 454];
 const EPS = 1e-3;
 const SEQ_LEN = 60;
-const CAPTURE_MS = 1000;
 const MIN_VALID_FRAMES = 5;
 
-// Auto-capture (opt-in): segment one sign by hand travel, then reuse the 1 s path.
+// Auto-capture: segment one sign by hand travel, then classify the clip.
 // Thresholds are hand travel over MOTION_WINDOW_MS, in shoulder widths.
 const MOTION_WINDOW_MS = 300;
 const MOTION_START = 0.07;
@@ -32,7 +31,7 @@ const MOTION_STOP = 0.04;
 const MOTION_START_FRAMES = 2;
 const MOTION_STOP_FRAMES = 6;
 const AUTO_MAX_MS = 6000;
-const AUTO_COOLDOWN_MS = 900;
+const AUTO_COOLDOWN_MS = 800;
 
 const POSE_CONNECTIONS = [
     [0, 7], [0, 8], [7, 9], [8, 10], [9, 11], [10, 12], [11, 12],
@@ -58,16 +57,12 @@ async function start(rootEl) {
 
     const video = document.getElementById('camera');
     const overlay = document.getElementById('camera-overlay');
-    const recordButton = document.getElementById('record');
     const startCameraButton = document.getElementById('start-camera');
-    const progress = document.getElementById('capture-progress');
     const status = document.getElementById('status');
     const loadProgress = document.getElementById('model-progress');
     const resultRegion = document.getElementById('result');
     const debugToggle = document.getElementById('debug-toggle');
     const overlayToggle = document.getElementById('overlay-toggle');
-    const modeRecordButton = document.getElementById('mode-record');
-    const modeAutoButton = document.getElementById('mode-auto');
     const ttsToggle = document.getElementById('tts-toggle');
     const transcript = document.getElementById('transcript');
     const toast = document.getElementById('toast');
@@ -75,7 +70,6 @@ async function start(rootEl) {
     let session = null;
     let holistic = null;
     let stream = null;
-    let recording = false;
     let lastResult = null;
     let lastHands = null;
     let recognitionSessionId = null;
@@ -91,7 +85,6 @@ async function start(rootEl) {
     let livePoseSeen = false;
     let liveStartedAt = 0;
     let noPoseHinted = false;
-    let autoMode = false;
     let autoState = 'idle';
     let autoFrames = [];
     let preRoll = [];
@@ -102,16 +95,8 @@ async function start(rootEl) {
     let motionHistory = [];
 
     ttsToggle.checked = window.JariSign.tts;
-    autoMode = localStorage.getItem('jarisign-auto') === '1';
     const debugLabel = debugToggle.closest('label');
     debugLabel.style.display = cfg.debug ? '' : 'none';
-    renderCaptureMode();
-
-    function renderCaptureMode() {
-        modeRecordButton.setAttribute('aria-checked', autoMode ? 'false' : 'true');
-        modeAutoButton.setAttribute('aria-checked', autoMode ? 'true' : 'false');
-        recordButton.textContent = window.JariSign.t(autoMode ? 'record.stop_auto' : 'record.1s');
-    }
 
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.simd = true;
@@ -234,7 +219,6 @@ async function start(rootEl) {
             overlay.width = video.videoWidth || 960;
             overlay.height = video.videoHeight || 720;
             document.getElementById('camera-placeholder').hidden = true;
-            recordButton.disabled = false;
             livePoseReported = false;
             livePoseSeen = false;
             noPoseHinted = false;
@@ -255,11 +239,7 @@ async function start(rootEl) {
         }
         const tick = () => {
             liveLoop = requestAnimationFrame(tick);
-            if (!holistic || recording || video.readyState < 2) {
-                return;
-            }
-            if (!overlayToggle.checked && !autoMode) {
-                clearOverlay();
+            if (!holistic || video.readyState < 2) {
                 return;
             }
             const now = Math.round(performance.now());
@@ -292,10 +272,12 @@ async function start(rootEl) {
                         setStatus(window.JariSign.t('status.no_body'));
                     }
                 }
-                drawLandmarks(result);
-                if (autoMode) {
-                    updateAuto(result, now);
+                if (overlayToggle.checked) {
+                    drawLandmarks(result);
+                } else {
+                    clearOverlay();
                 }
+                updateAuto(result, now);
             } catch (error) {
                 if (!detectFailureReported) {
                     detectFailureReported = true;
@@ -511,73 +493,7 @@ async function start(rootEl) {
         }
     }
 
-    // ---- Capture + vector -----------------------------------------------------
-    async function capture() {
-        if (recording || !holistic || !session) {
-            return;
-        }
-        recording = true;
-        resetAutoMotion();
-        lastRecognitionId = null;
-        document.getElementById('feedback-link').hidden = true;
-        recordButton.disabled = true;
-        recordButton.setAttribute('aria-busy', 'true');
-        progress.value = 0;
-        progress.hidden = false;
-        resultRegion.dataset.state = 'working';
-        setStatus(window.JariSign.t('status.recording'));
-
-        const frames = [];
-        let detectErrors = 0;
-        const started = performance.now();
-        let lastTimestamp = 0;
-
-        await new Promise((resolve) => {
-            const step = () => {
-                const elapsed = performance.now() - started;
-                progress.value = Math.min(100, Math.round((elapsed / CAPTURE_MS) * 100));
-                if (video.readyState >= 2) {
-                    const timestamp = Math.round(performance.now());
-                    if (timestamp > lastTimestamp) {
-                        lastTimestamp = timestamp;
-                        try {
-                            const result = normaliseResult(holistic.detectForVideo(video, timestamp));
-                            if (overlayToggle.checked) {
-                                drawLandmarks(result);
-                            }
-                            frames.push({
-                                pose: result.poseLandmarks,
-                                face: result.faceLandmarks,
-                                left: result.leftHandLandmarks,
-                                right: result.rightHandLandmarks,
-                            });
-                        } catch (error) {
-                            detectErrors += 1;
-                            if (detectErrors === 1) {
-                                console.error('[JariSign] landmark detection failed during capture', error);
-                                fallbackToCpu(error);
-                            }
-                        }
-                    }
-                }
-                if (elapsed >= CAPTURE_MS) {
-                    resolve();
-                } else {
-                    requestAnimationFrame(step);
-                }
-            };
-            requestAnimationFrame(step);
-        });
-
-        recording = false;
-        recordButton.removeAttribute('aria-busy');
-        recordButton.disabled = false;
-        progress.hidden = true;
-        clearOverlay();
-
-        await processFrames(frames, CAPTURE_MS, detectErrors);
-    }
-
+    // ---- Vector + inference ---------------------------------------------------
     async function processFrames(frames, elapsedMs, detectErrors) {
         const captured = frames.length;
         const handsSeen = frames.filter((frame) => frame.left || frame.right).length;
@@ -864,17 +780,33 @@ async function start(rootEl) {
         return out;
     }
 
-    function rankCandidates(logits) {
-        let max = -Infinity;
-        for (const value of logits) {
-            if (value > max) {
-                max = value;
-            }
-        }
+    function rankCandidates(outputs) {
+        // The production model already ends in softmax, so its outputs are
+        // probabilities. Softmaxing a second time collapsed a 99% prediction to
+        // ~2% — the near-uniform confidences that filled the recognition log.
         let sum = 0;
-        const probabilities = Array.from(logits, (value) => Math.exp(value - max));
-        for (const value of probabilities) {
+        let looksSoftmaxed = true;
+        for (const value of outputs) {
+            if (value < 0 || value > 1) {
+                looksSoftmaxed = false;
+            }
             sum += value;
+        }
+        let probabilities;
+        if (looksSoftmaxed && Math.abs(sum - 1) < 0.01) {
+            probabilities = Array.from(outputs);
+        } else {
+            let max = -Infinity;
+            for (const value of outputs) {
+                if (value > max) {
+                    max = value;
+                }
+            }
+            sum = 0;
+            probabilities = Array.from(outputs, (value) => Math.exp(value - max));
+            for (const value of probabilities) {
+                sum += value;
+            }
         }
 
         const ranked = [];
@@ -1036,13 +968,6 @@ async function start(rootEl) {
 
     // ---- Controls -------------------------------------------------------------
     startCameraButton.addEventListener('click', startCamera);
-    recordButton.addEventListener('click', () => {
-        if (autoMode) {
-            setAutoMode(false);
-            return;
-        }
-        capture();
-    });
 
     overlayToggle.addEventListener('change', () => {
         if (!overlayToggle.checked) {
@@ -1051,17 +976,6 @@ async function start(rootEl) {
             drawLandmarks(lastHands);
         }
     });
-
-    function setAutoMode(on) {
-        autoMode = on;
-        localStorage.setItem('jarisign-auto', on ? '1' : '0');
-        renderCaptureMode();
-        resetAutoMotion();
-        setStatus(window.JariSign.t(on ? 'status.auto_on' : 'status.auto_off'));
-    }
-
-    modeRecordButton.addEventListener('click', () => setAutoMode(false));
-    modeAutoButton.addEventListener('click', () => setAutoMode(true));
 
     ttsToggle.addEventListener('change', () => {
         window.JariSign.setTts(ttsToggle.checked);
@@ -1097,7 +1011,6 @@ async function start(rootEl) {
     });
 
     document.addEventListener('jarisign:lang', () => {
-        renderCaptureMode();
         if (lastResult) {
             renderResult();
         }
