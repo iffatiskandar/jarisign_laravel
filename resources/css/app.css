@@ -16,8 +16,6 @@
 #result[data-state="accepted"] { border-color: var(--color-accent); }
 #result[data-state="uncertain"] { border-color: var(--color-rule); border-style: dashed; }
 #result[data-state="error"] { border-color: var(--color-error); }
-#record[aria-busy="true"] { opacity: 0.55; cursor: progress; }
-#recognition-root[data-autoState="arming"] #record { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 progress { accent-color: var(--color-accent); }
 
 /* The pressed state every control shares. */
